@@ -2,8 +2,10 @@
 @import "@fontsource/be-vietnam-pro/400.css";
 @import "@fontsource/be-vietnam-pro/500.css";
 @import "@fontsource/be-vietnam-pro/700.css";
-@import "@fontsource/dm-mono/400.css";
-@import "@fontsource/dm-mono/500.css";
+@import "@fontsource/geist-mono/300.css";
+@import "@fontsource/geist-mono/400.css";
+@import "@fontsource/geist-mono/500.css";
+@import "@fontsource/geist-mono/700.css";
 @import "tailwindcss";
 
 @theme {
@@ -13,7 +15,7 @@
      l'utilitaire `font-mono` (labels, badges, code). */
   --font-sans: "Be Vietnam Pro", ui-sans-serif, system-ui, sans-serif;
   --font-mono:
-    "DM Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    "Geist Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
   /* Palette bleu nuit du template `blue-portfolio`. Les noms du template
      (`fun-pink`…) sont conservés en commentaire : `#00c7ff` est un cyan, le

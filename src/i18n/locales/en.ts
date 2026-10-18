@@ -69,7 +69,7 @@ const en: Dictionary = {
   },
   blog: {
     title: "Blog",
-    subtitle: "My thoughts on development and DevOps",
+    subtitle: "DevOps & Dev news and updates",
     viewMore: "View more",
     showLess: "Show less",
     subscribe: "Subscribe",
@@ -101,6 +101,15 @@ const en: Dictionary = {
       subject: "Subject is required",
       message: "Your message is required",
     },
+  },
+  experience: {
+    title: "Journey & Testimonials",
+    subtitle:
+      "My professional experience and what my colleagues say about my work.",
+    timeline: "Professional journey",
+  },
+  testimonials: {
+    title: "Testimonials",
   },
   footer: {
     rights: "All rights reserved.",

@@ -13,7 +13,7 @@ interface SkillCategory {
 }
 
 interface SkillItem {
-  icon: LucideIcon;
+  slug: string;
   label: string;
   color: string;
 }
@@ -33,6 +33,8 @@ interface SkillsSectionProps {
 /**
  * Organism — section Expertise (design `blue-portfolio` : titre à gauche,
  * paragraphe à droite, grille d'icônes centrée).
+ * 2 colonnes : DEV et DEVOPS, sans séparateurs verticaux.
+ * Les skills utilisent les logos officiels via SkillLogo.
  */
 export function SkillsSection({
   title,
@@ -115,7 +117,7 @@ export function SkillsSection({
           </p>
         </div>
 
-        {/* Colonnes DEV / DEVOPS */}
+        {/* Colonnes DEV / DEVOPS — 2 colonnes, pas de séparateur */}
         <div data-reveal className="flex flex-col gap-8 md:gap-14">
           <SkillsColumn
             title={t("skills.dev")}

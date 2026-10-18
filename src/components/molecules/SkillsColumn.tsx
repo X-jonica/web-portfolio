@@ -1,16 +1,17 @@
-import { Minus, Plus, type LucideIcon } from "lucide-react"
+import { Minus, Plus } from "lucide-react"
 import { useState } from "react"
 import { Doodle } from "@/components/molecules/Doodles"
+import { SkillLogo } from "@/components/atoms/SkillLogo"
 import { cn } from "@/lib/utils"
 
 interface SkillItem {
-  icon: LucideIcon
+  slug: string
   label: string
   color: string
 }
 
 interface SkillCategory {
-  icon: LucideIcon
+  icon: React.ComponentType<{ className?: string; style?: React.CSSProperties }>
   title: string
   subtitle: string
 }
@@ -88,25 +89,24 @@ export function SkillsColumn({
         </div>
       )}
 
-      {/* Grille d'icônes */}
+      {/* Grille d'icônes — logos officiels via SkillLogo */}
       <div className="grid grid-cols-3 items-center justify-items-center gap-8 sm:grid-cols-4 md:gap-10 md:grid-cols-6">
-        {visibleSkills.map((skill) => {
-          const Icon = skill.icon
-          return (
-            <div
-              key={skill.label}
-              className="group flex flex-col items-center gap-2 text-center"
-            >
-              <Icon
-                className="h-9 w-9 transition-transform duration-300 group-hover:-translate-y-1 md:h-10 md:w-10"
-                style={{ color: accentColor }}
-              />
-              <span className="font-mono text-xs font-semibold tracking-wide text-gray-200 transition-colors duration-300 group-hover:text-[#00C7FF]">
-                {skill.label}
-              </span>
-            </div>
-          )
-        })}
+        {visibleSkills.map((skill) => (
+          <div
+            key={skill.label}
+            className="group flex flex-col items-center gap-2 text-center"
+          >
+            <SkillLogo
+              slug={skill.slug}
+              label={skill.label}
+              color={skill.color}
+              className="transition-transform duration-300 group-hover:-translate-y-1 md:h-10 md:w-10"
+            />
+            <span className="font-mono text-xs font-semibold tracking-wide text-gray-200 transition-colors duration-300 group-hover:text-[#00C7FF]">
+              {skill.label}
+            </span>
+          </div>
+        ))}
       </div>
 
       {canExpand && (

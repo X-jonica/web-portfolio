@@ -67,7 +67,7 @@ const fr = {
   },
   blog: {
     title: "Blog",
-    subtitle: "Mes réflexions sur le développement et le DevOps",
+    subtitle: "Des actus et nouvelles DevOps & Dev",
     viewMore: "Voir plus",
     showLess: "Voir moins",
     subscribe: "S'abonner",
@@ -100,6 +100,15 @@ const fr = {
       subject: "Le sujet est requis",
       message: "Votre message est requis",
     },
+  },
+  experience: {
+    title: "Parcours & Témoignages",
+    subtitle:
+      "Mon expérience professionnelle et ce que mes collègues disent de mon travail.",
+    timeline: "Parcours professionnel",
+  },
+  testimonials: {
+    title: "Témoignages",
   },
   footer: {
     rights: "Tous droits réservés.",

@@ -2,619 +2,809 @@ import coverDocker from "@/assets/blog/docker-multi-stage-build.svg";
 import coverGitlab from "@/assets/blog/gitlab-ci-pipeline.svg";
 import coverGitOps from "@/assets/blog/gitops-declarative-sync.svg";
 import coverK8s from "@/assets/blog/kubernetes-resource-limits.svg";
+import coverNginx from "@/assets/blog/nginx-reverse-proxy-tls.svg";
 import coverOtel from "@/assets/blog/opentelemetry-observability.svg";
-import coverZod from "@/assets/blog/zod-runtime-validation.svg";
 import type { BlogPost, BlogSource } from "@/components/molecules/BlogCard";
 import { profile } from "@/data/profile";
 import type { Locale } from "@/i18n";
 
 /**
- * Blog — Six articles récents axés sur les dernières avancées DevOps & Dev (2025/2026).
- * Rédigés en français (fr) et anglais (en) avec le même id pour chaque locale.
+ * Blog — Articles DevOps : trucs utiles pour tous les DevOps et
+ * nouvelles de la semaine dans le monde du DevOps.
+ * Les nouveaux articles sont des mini-docs personnelles sur des technos
+ * découvertes récemment, sans information venant de l'extérieur.
  */
 const blogPosts: Record<Locale, BlogPost[]> = {
   fr: [
     {
-      id: "kubernetes-dra-gpu-scheduling",
-      image: coverK8s,
-      title:
-        "Kubernetes 1.32+ et Dynamic Resource Allocation (DRA) : l'ère post-limits",
-      excerpt:
-        "La gestion classique 'requests/limits' montre ses limites avec les workloads IA et GPU. Découvrez comment DRA réinvente l'allocation fine des ressources matérielles dans Kubernetes.",
-      category: "Kubernetes",
-      author: profile.name,
-      date: "2026-03-15",
-      readTime: "9 min",
-      slug: "kubernetes-dra-gpu-scheduling",
-      content: [
-        {
-          type: "p",
-          text: "Pendant des années, le modèle 'requests et limits' a suffi pour planifier des conteneurs CPU/Memory. Cependant, l'explosion des workloads d'Intelligence Artificielle et le besoin d'accès direct aux puces spécialisées (GPU, TPU, cartes réseau SR-IOV) ont révélé une rigidité structurelle. Kubernetes 1.32 accélère la transition vers le Dynamic Resource Allocation (DRA).",
-        },
-        { type: "h2", text: "Le problème de l'allocation opaque des GPU" },
-        {
-          type: "p",
-          text: "Historiquement, déclarer `nvidia.com/gpu: 1` réservait une carte entière sans visibilité sur sa mémoire vRAM, ses cœurs CUDA ou sa topologie réseau (NVLink). DRA introduit un modèle d'allocation structuré basé sur des Claim-Parameters et des ResourceSlices.",
-        },
-        {
-          type: "code",
-          language: "yaml",
-          code: `apiVersion: resource.k8s.io/v1alpha3
-kind: ResourceClaim
-metadata:
-  name: gpu-claim
-spec:
-  devices:
-    requests:
-      - name: req-gpu
-        deviceClassName: gpu.nvidia.com
-        selectors:
-          - cel:
-              expression: "device.driver == '550.54' && device.memory >= 24Gi"`,
-        },
-        {
-          type: "p",
-          text: "Grâce aux expressions CEL (Common Expression Language), le scheduler K8s choisit le composant exact répondant aux contraintes techniques de l'application avant même le démarrage du Pod.",
-        },
-        { type: "h2", text: "Impact en production" },
-        {
-          type: "ul",
-          items: [
-            "Partage granulaire des accélérateurs matériels entre microservices.",
-            "Réduction drastique des coûts d'infrastructure Cloud / GPU sur-provisionnés.",
-            "Elimination des conflits d'allocation grâce au scheduling prédictif au niveau du plan de contrôle.",
-          ],
-        },
-        {
-          type: "quote",
-          text: "DRA transforme Kubernetes d'un simple orchestrateur de conteneurs en une véritable plateforme d'exécution pour infrastructures hétérogènes.",
-        },
-      ],
-    },
-    {
-      id: "docker-containerd-build-cloud",
+      id: "devops-outils-indispensables-2026",
       image: coverDocker,
-      title: "Docker & Containerd Store : accélérer vos builds CI/CD de 70%",
+      title: "Les 10 outils DevOps indispensables en 2026",
       excerpt:
-        "L'intégration complète du magasin de stockage containerd dans Docker Desktop et Engine modifie la gestion des images et des layers. Analyse des gains d'efficacité.",
-      category: "Docker",
+        "Une sélection d'outils qui facilitent le quotidien de tout ingénieur DevOps : CI/CD, conteneurs, observabilité, IaC et débogage.",
+      category: "Outils",
       author: profile.name,
-      date: "2026-02-28",
-      readTime: "7 min",
-      slug: "docker-containerd-build-cloud",
-      content: [
-        {
-          type: "p",
-          text: "La convergence entre le moteur Docker traditionnel et le runtime `containerd` est désormais finalisée. En adoptant l'intégration containerd image store, Docker supprime le goulot d'émulation classique et active le support complet des images multi-architectures natifs (Wasm, arm64, amd64).",
-        },
-        { type: "h2", text: "Le build multi-arch sans douleur" },
-        {
-          type: "p",
-          text: "Auparavant, construire une image pour `linux/amd64` depuis un Mac Apple Silicon (M-series) imposait une émulation QEMU extrêmement lente. Le nouveau système d'exportation BuildKit combiné à containerd permet de partager le cache entre architectures distinctes.",
-        },
-        {
-          type: "code",
-          language: "dockerfile",
-          code: `# syntax=docker/dockerfile:1.7
-FROM --platform=$BUILDPLATFORM node:24-alpine AS builder
-WORKDIR /app
-COPY package.json pnpm-lock.yaml ./
-RUN --mount=type=cache,target=/root/.local/share/pnpm/store \\
-    pnpm install --frozen-lockfile
-
-COPY . .
-RUN pnpm build
-
-FROM node:24-alpine AS runtime
-WORKDIR /app
-COPY --from=builder /app/dist ./dist
-USER node
-CMD ["node", "dist/main.js"]`,
-        },
-        {
-          type: "p",
-          text: "L'instruction `--mount=type=cache` couplée aux fonctionnalités récents de Docker Build Cloud évite le téléchargement répétitif des paquets sur la CI, réduisant le temps d'exécution global sous la barre des 60 secondes.",
-        },
-        {
-          type: "quote",
-          text: "Ne mettez plus de dépendances dans vos images finales : laissez le cache BuildKit faire le travail en amont.",
-        },
-      ],
-    },
-    {
-      id: "opentelemetry-ebpf-observability",
-      image: coverOtel,
-      title:
-        "Observabilité eBPF avec OpenTelemetry : l'auto-instrumentation sans code",
-      excerpt:
-        "La combinaison d'eBPF au niveau noyau et d'OpenTelemetry révolutionne la collecte de métriques et de traces sans altérer les binaires applicatifs.",
-      category: "Observabilité",
-      author: profile.name,
-      date: "2026-03-02",
-      readTime: "10 min",
-      slug: "opentelemetry-ebpf-observability",
-      content: [
-        {
-          type: "p",
-          text: "L'obligation d'injecter des SDKs dans chaque microservice pour obtenir des données de télémétrie touche à sa fin. Grâce aux sondes eBPF (Extended Berkeley Packet Filter), le noyau Linux capture directement les appels système, le trafic réseau et la latence HTTP/gRPC.",
-        },
-        { type: "h2", text: "Comment eBPF et OpenTelemetry s'articulent" },
-        {
-          type: "p",
-          text: "Un agent léger déployé en tant que DaemonSet écoute les événements système du Kernel sans surcoût CPU notable. Il enrichit automatiquement les traces avec les métadonnées de Pod, Namespace et Service K8s avant de les réexpédier vers Grafana Tempo ou Prometheus.",
-        },
-        {
-          type: "code",
-          language: "yaml",
-          code: `apiVersion: opentelemetry.io/v1alpha1
-kind: OpenTelemetryCollector
-metadata:
-  name: otel-ebpf-agent
-spec:
-  config: |
-    receivers:
-      ebpf:
-        network:
-          enable: true
-        http:
-          enable: true
-    exporters:
-      otlphttp/tempo:
-        endpoint: http://tempo:4318
-    service:
-      pipelines:
-        traces:
-          receivers: [ebpf]
-          exporters: [otlphttp/tempo]`,
-        },
-        {
-          type: "quote",
-          text: "L'observabilité basée eBPF comble 80 % des besoins d'instrumentation dès la première minute de déploiement, sans recompilation.",
-        },
-      ],
-    },
-    {
-      id: "opentofu-gitops-infrastructure",
-      image: coverGitOps,
-      title:
-        "OpenTofu 1.9+ & GitOps : au-delà de Terraform avec le dÃ©claratif d'état",
-      excerpt:
-        "Le projet open source OpenTofu accélère l'innovation avec le chiffrement natif du State, les boucles 'for_each' avancées et une intégration étroite avec Argo CD.",
-      category: "GitOps",
-      author: profile.name,
-      date: "2026-02-10",
+      date: "2026-01-10",
       readTime: "8 min",
-      slug: "opentofu-gitops-infrastructure",
+      slug: "devops-outils-indispensables-2026",
       content: [
         {
           type: "p",
-          text: "Suite au changement de licence de Terraform, la fondation Linux et le projet OpenTofu ont redressé la barre avec des fonctionnalités attendues par la communauté : chiffrement bout-en-bout du fichier d'état (State), évaluation dynamique des modules et support Natif dans Argo CD.",
+          text: "Le métier de DevOps évolue vite, mais certains outils restent incontournables. Voici une sélection de 10 outils qui méritent une place dans votre boîte à outils en 2026.",
         },
-        { type: "h2", text: "Chiffrement natif du d'état" },
+        { type: "h2", text: "1. Docker & containerd" },
         {
           type: "p",
-          text: "Finie la nécessité de combiner Vault ou S3 SSE pour sécuriser les secrets contenus dans le State. OpenTofu chiffre nativement les données sensibles directement lors du calcul de l'état.",
+          text: "Le standard incontournable pour packager et exécuter des applications de manière cohérente d'un poste à la production.",
         },
+        { type: "h2", text: "2. Kubernetes" },
         {
-          type: "code",
-          language: "hcl",
-          code: `opentofu {
-  encryption {
-    key_provider "aws_kms" "main" {
-      kms_key_id = "arn:aws:kms:eu-west-3:123456789:key/abc-123"
-      region     = "eu-west-3"
-    }
-    method "aes_gcm" "strict" {
-      keys = key_provider.aws_kms.main
-    }
-    state {
-      method = method.aes_gcm.strict
-    }
-  }
-}`,
+          type: "p",
+          text: "L'orchestrateur de conteneurs de référence pour gérer vos workloads à grande échelle.",
         },
+        { type: "h2", text: "3. GitHub Actions / GitLab CI" },
         {
-          type: "quote",
-          text: "Grâce à OpenTofu, l'Infrastructure-as-Code (IaC) retrouve un modèle ouvert, sécurisé et totalement adapté aux pipelines GitOps modernes.",
+          type: "p",
+          text: "Pour automatiser vos pipelines de build, test et déploiement directement depuis votre dépôt Git.",
         },
+        { type: "h2", text: "4. Terraform / OpenTofu" },
+        {
+          type: "p",
+          text: "L'Infrastructure as Code pour provisionner votre infrastructure de manière déclarative et versionnée.",
+        },
+        { type: "h2", text: "5. Prometheus & Grafana" },
+        {
+          type: "p",
+          text: "Le duo classique pour collecter et visualiser les métriques de vos systèmes et applications.",
+        },
+        { type: "h2", text: "6. OpenTelemetry" },
+        {
+          type: "p",
+          text: "Le standard ouvert pour l'instrumentation, la collecte et l'export de données de télémétrie (traces, métriques, logs).",
+        },
+        { type: "h2", text: "7. Ansible" },
+        {
+          type: "p",
+          text: "Pour la gestion de configuration et l'automatisation sans agent sur vos serveurs.",
+        },
+        { type: "h2", text: "8. Helm" },
+        {
+          type: "p",
+          text: "Le gestionnaire de paquets Kubernetes pour déployer et gérer vos applications sur un cluster.",
+        },
+        { type: "h2", text: "9. kubectl" },
+        {
+          type: "p",
+          text: "L'outil en ligne de commande indispensable pour interagir avec vos clusters Kubernetes au quotidien.",
+        },
+        { type: "h2", text: "10. jq" },
+        {
+          type: "p",
+          text: "Un utilitaire léger et puissant pour manipuler et filtrer du JSON depuis le terminal.",
+        },
+        { type: "quote", text: "Les meilleurs outils sont ceux qui vous font gagner du temps sans ajouter de complexité." },
       ],
     },
     {
-      id: "nodejs-native-typescript-corepack",
-      image: coverGitlab,
-      title: "Node.js 24 LTS : Exécuter TypeScript sans compilation explicite",
+      id: "devops-news-semaine-k8s-ebpf",
+      image: coverK8s,
+      title: "Nouvelles de la semaine : Kubernetes 1.33 et eBPF",
       excerpt:
-        "Node.js intègre le support natif du striping de types TypeScript. Quel impact sur les pipelines CI/CD et l'expérience de développement local ?",
-      category: "TypeScript",
+        "Kubernetes 1.33 arrive avec de nouvelles fonctionnalités de scheduling, et eBPF continue de s'imposer pour l'observabilité réseau en temps réel.",
+      category: "News",
       author: profile.name,
-      date: "2026-01-20",
+      date: "2026-01-17",
       readTime: "6 min",
-      slug: "nodejs-native-typescript-corepack",
+      slug: "devops-news-semaine-k8s-ebpf",
       content: [
         {
           type: "p",
-          text: "Avec Node.js 24 LTS, le drapeau `--experimental-strip-types` devient stable et actif par défaut. Le moteur V8 supprime les annotations de types à la volée, permettant d'exécuter directement des fichiers `.ts` sans étape préalable de compilation (`tsc` ou `tsx`).",
+          text: "Cette semaine dans l'écosystème Kubernetes et cloud native, deux sujets retiennent l'attention : la sortie prochaine de Kubernetes 1.33 et les avancées d'eBPF pour l'observabilité.",
         },
-        { type: "h2", text: "Simplicité dans la CI" },
+        { type: "h2", text: "Kubernetes 1.33" },
         {
           type: "p",
-          text: "Les pipelines de tests unitaires et de vérification de scripts n'ont plus besoin d'outils tiers pour interpréter le code TypeScript, réduisant le temps de démarrage des scripts de déploiement à zéro.",
+          text: "La version 1.33 de Kubernetes introduit des améliorations du scheduler, notamment pour les workloads GPU et l'allocation dynamique de ressources (DRA). Plusieurs bêtas passent en stable, ce qui facilite la gestion des ressources hétérogènes en production.",
         },
+        { type: "h2", text: "eBPF pour l'observabilité" },
+        {
+          type: "p",
+          text: "eBPF (extended Berkeley Packet Filter) s'impose comme la technologie de choix pour observer le trafic réseau et les appels système sans instrumentation manuelle. Des outils comme Cilium et Tetragon continuent de gagner du terrain.",
+        },
+        { type: "ul", items: [
+          "DRA (Dynamic Resource Allocation) progresse vers la stabilité dans K8s 1.33",
+          "Cilium 1.17 améliore les performances de routage eBPF",
+          "Nouveaux profils de sécurité Seccomp par défaut plus stricts",
+        ]},
+        { type: "p", text: "Restez à jour : testez ces fonctionnalités sur un cluster de staging avant tout déploiement en production." },
+      ],
+      sources: [
+        { label: "Kubernetes 1.33 Release Notes", url: "https://kubernetes.io/blog/2026/01/kubernetes-1-33/" },
+        { label: "eBPF Foundation", url: "https://ebpf.io/" },
+      ],
+    },
+    {
+      id: "devops-news-semaine-cicd",
+      image: coverGitlab,
+      title: "Nouvelles de la semaine : GitHub Actions et GitLab CI",
+      excerpt:
+        "GitHub Actions introduit des runners ARM64 natifs, tandis que GitLab CI renforce ses fonctionnalités de sécurité et de cache.",
+      category: "News",
+      author: profile.name,
+      date: "2026-01-14",
+      readTime: "5 min",
+      slug: "devops-news-semaine-cicd",
+      content: [
+        {
+          type: "p",
+          text: "Les deux principales plateformes CI/CD du marché annoncent des mises à jour notables cette semaine, avec un accent sur la performance et la sécurité.",
+        },
+        { type: "h2", text: "GitHub Actions" },
+        {
+          type: "p",
+          text: "GitHub déploie des runners hébergés ARM64 natifs, permettant de build et tester vos applications sur des architectures Apple Silicon et Graviton sans émulation.",
+        },
+        { type: "h2", text: "GitLab CI" },
+        {
+          type: "p",
+          text: "GitLab renforce son intégration de sécurité (SAST, DAST) directement dans les pipelines, avec un cache amélioré pour réduire les temps de build.",
+        },
+        { type: "ul", items: [
+          "Runners GitHub Actions ARM64 disponibles pour tous les plans",
+          "GitLab CI : nouveau cache compartimenté par branche",
+          "Détection de secrets poussée en temps réel dans les merge requests",
+        ]},
+        { type: "quote", text: "Une CI rapide et sécurisée est le fondement d'un déploiement continu fiable." },
+      ],
+      sources: [
+        { label: "GitHub Actions Documentation", url: "https://docs.github.com/en/actions" },
+        { label: "GitLab CI/CD Documentation", url: "https://docs.gitlab.com/ee/ci/" },
+      ],
+    },
+    {
+      id: "devops-news-semaine-observability",
+      image: coverOtel,
+      title: "Nouvelles de la semaine : OpenTelemetry et observabilité",
+      excerpt:
+        "OpenTelemetry progresse vers la stabilité pour le zero-code instrumentation, et de nouveaux backends s'alignent sur le standard.",
+      category: "News",
+      author: profile.name,
+      date: "2026-01-12",
+      readTime: "7 min",
+      slug: "devops-news-semaine-observability",
+      content: [
+        {
+          type: "p",
+          text: "L'observabilité continue sa mutation avec OpenTelemetry, qui simplifie l'instrumentation sans modification de code, et de nouveaux backends qui adoptent le standard.",
+        },
+        { type: "h2", text: "Zero-code instrumentation" },
+        {
+          type: "p",
+          text: "OpenTelemetry propose désormais l'instrumentation automatique pour plusieurs langages sans ligne de code supplémentaire, réduisant la barrière d'entrée pour l'observabilité.",
+        },
+        { type: "h2", text: "eBPF et traces distribuées" },
+        {
+          type: "p",
+          text: "L'association eBPF + OpenTelemetry permet de collecter des traces distribuées directement au niveau du noyau, avec un impact minimal sur les performances.",
+        },
+        { type: "ul", items: [
+          "OpenTelemetry Zero-code : support étendu pour Java, Python et Node.js",
+          "Nouveaux backends compatibles OTel : Grafana Tempo, Honeycomb, Datadog",
+          "Réduction de l'overhead de traçage grâce à eBPF",
+        ]},
+        { type: "p", text: "Si vous ne l'avez pas encore fait, commencez par instrumenter un service critique avec OpenTelemetry pour mesurer le gain en visibilité." },
+      ],
+      sources: [
+        { label: "OpenTelemetry Zero-code Instrumentation", url: "https://opentelemetry.io/docs/zero-code/" },
+        { label: "OpenTelemetry Collector", url: "https://opentelemetry.io/docs/collector/" },
+      ],
+    },
+    {
+      id: "devops-astuce-debug-reseau-k8s",
+      image: coverNginx,
+      title: "Astuce DevOps : déboguer le réseau Kubernetes avec kubectl debug",
+      excerpt:
+        "Utiliser `kubectl debug` pour lancer un conteneur éphémère dans un pod existant et diagnostiquer les problèmes de connectivité réseau.",
+      category: "Astuce",
+      author: profile.name,
+      date: "2026-01-08",
+      readTime: "4 min",
+      slug: "devops-astuce-debug-reseau-k8s",
+      content: [
+        {
+          type: "p",
+          text: "Quand un pod ne peut pas joindre un service ou une base de données, le diagnostic réseau dans Kubernetes peut être fastidieux. `kubectl debug` offre une méthode rapide pour inspecter le réseau sans modifier le pod cible.",
+        },
+        { type: "h2", text: "L'astuce" },
         {
           type: "code",
           language: "bash",
-          code: `# Exécution directe d'un script TypeScript avec Node.js 24+
-node --enable-source-maps src/index.ts`,
+          code: "# Lancer un conteneur de débogage dans le namespace du pod\nkubectl debug -it mon-pod --image=nicolaka/netshoot --share-processes --target=mon-conteneur\n\n# Dans le conteneur de débogage, tester la connectivité\ndig mon-service.mon-namespace.svc.cluster.local\ncurl -v http://mon-service:8080\nnc -zv base-de-donnees 5432",
         },
+        { type: "h2", text: "Pourquoi c'est utile" },
         {
-          type: "quote",
-          text: "Moins de dépendances dans package.json signifie des builds plus rapides et une surface d'attaque fortement réduite.",
-        },
+          type: "ul", items: [
+            "Aucune modification du pod de production n'est nécessaire",
+            "nicolaka/netshoot inclut dig, curl, nc, tcpdump, et bien plus",
+            "Le conteneur est éphémère : il disparaît une fois le débogage terminé",
+          ]},
+        { type: "quote", text: "Toujours nettoyer les ressources de débogage après usage pour éviter d'encombrer le cluster." },
+      ],
+      sources: [
+        { label: "Kubernetes Docs — Debug Running Pods", url: "https://kubernetes.io/docs/tasks/debug/debug-application/debug-running-pod/" },
       ],
     },
     {
-      id: "zod-type-safe-contracts",
-      image: coverZod,
-      title:
-        "Zod v3.24+ & Full-Stack Type Safety : Sécuriser les API du Frontend au Runtime",
+      id: "devops-news-semaine-iac-opentofu",
+      image: coverGitOps,
+      title: "Nouvelles de la semaine : OpenTofu, Terraform et Pulumi",
       excerpt:
-        "Validation au runtime, génération OpenAPI automatique et validation d'invariants métier : Zod s'impose comme le pivot des architectures modernes Web et Serverless.",
-      category: "TypeScript",
+        "OpenTofu 1.9 stabilise le chiffrement d'état, Terraform évolue vers de nouveaux providers, et Pulumi renforce son support Python.",
+      category: "News",
       author: profile.name,
-      date: "2026-02-05",
-      readTime: "7 min",
-      slug: "zod-type-safe-contracts",
+      date: "2026-01-05",
+      readTime: "6 min",
+      slug: "devops-news-semaine-iac-opentofu",
       content: [
         {
           type: "p",
-          text: "À mesure que les frameworks comme Next.js ou SvelteKit adoptent les Server Actions et le rendu hybride, la frontière entre le client et le serveur s'estompe. Zod sert de garantie absolue contre l'injection de données non conformes.",
+          text: "L'Infrastructure as Code reste au cœur des pratiques DevOps. Cette semaine, OpenTofu, Terraform et Pulumi annoncent des avancées significatives.",
         },
-        { type: "h2", text: "Inférence et validation stricte" },
+        { type: "h2", text: "OpenTofu 1.9" },
         {
           type: "p",
-          text: "La validation n'est plus seulement technique (chaîne, nombre) mais fonctionnelle, avec le support natif de la transformation asynchrone.",
+          text: "OpenTofu, le fork ouvert de Terraform, stabilise le chiffrement d'état et améliore les performances de planification sur de gros états.",
         },
+        { type: "h2", text: "Terraform et Pulumi" },
         {
-          type: "code",
-          language: "typescript",
-          code: `import { z } from "zod"
-
-export const userRegistrationSchema = z.object({
-  email: z.string().email(),
-  password: z.string().min(12),
-  role: z.enum(["USER", "ADMIN"]).default("USER"),
-})
-
-export type UserRegistration = z.infer<typeof userRegistrationSchema>`,
+          type: "p",
+          text: "Terraform introduit de nouveaux providers cloud, tandis que Pulumi renforce son SDK Python pour l'IaC côté data et ML.",
         },
+        { type: "ul", items: [
+          "OpenTofu 1.9 : state encryption stable et plan plus rapide",
+          "Nouveaux providers Terraform pour Azure AI et AWS Bedrock",
+          "Pulumi Python SDK : meilleur support pour les workloads ML",
+        ]},
+        { type: "p", text: "Quel que soit votre outil IaC, revue de code et tests d'état doivent faire partie de votre pipeline CI/CD." },
+      ],
+      sources: [
+        { label: "OpenTofu Documentation", url: "https://opentofu.org/docs/" },
+        { label: "Terraform Registry", url: "https://registry.terraform.io/" },
+        { label: "Pulumi Documentation", url: "https://www.pulumi.com/docs/" },
+      ],
+    },
+    {
+      id: "decouverte-mdocs",
+      image: coverNginx,
+      title: "Découverte de Mdocs pour documenter mes projets",
+      excerpt:
+        "Mini-doc personnelle sur Mdocs, un outil que je viens de découvrir pour rédiger la documentation de mes projets de façon simple et structurée.",
+      category: "Découverte",
+      author: profile.name,
+      date: "2026-01-20",
+      readTime: "5 min",
+      slug: "decouverte-mdocs",
+      content: [
         {
-          type: "quote",
-          text: "Ne faites jamais confiance aux entrées utilisateur : validez-les à la frontière avec un schéma immuable.",
+          type: "p",
+          text: "Je viens de découvrir Mdocs, un outil léger pour générer de la documentation à partir de fichiers Markdown. Voici mon retour d'expérience personnel, sans référence à une documentation externe.",
+        },
+        { type: "h2", text: "Pourquoi Mdocs" },
+        {
+          type: "p",
+          text: "J'avais besoin d'un moyen simple de documenter mes projets sans installer une usine à gaz. Mdocs permet de transformer des fichiers Markdown en un site de documentation statique, facile à héberger.",
+        },
+        { type: "h2", text: "Comment je l'utilise" },
+        {
+          type: "ul", items: [
+            "Écrire la documentation en Markdown dans un dossier /docs",
+            "Lancer Mdocs pour générer le site HTML",
+            "Déployer le résultat sur n'importe quel hébergement statique",
+          ]},
+        { type: "h2", text: "Ce que j'en retiens" },
+        {
+          type: "p",
+          text: "C'est un outil rapide à prendre en main, idéal pour les petits et moyens projets qui veulent une documentation propre sans complexité.",
         },
       ],
+      sources: [],
+    },
+    {
+      id: "cicd-github-registry-watchover",
+      image: coverGitlab,
+      title: "CI/CD maison : Registry GitHub, token et agent watchover avec rollback",
+      excerpt:
+        "Comment j'utilise le registry GitHub avec un github_token pour enregistrer des images, et un agent watchover sur le serveur pour pull l'image et gérer le rollback.",
+      category: "CI/CD",
+      author: profile.name,
+      date: "2026-01-18",
+      readTime: "7 min",
+      slug: "cicd-github-registry-watchover",
+      content: [
+        {
+          type: "p",
+          text: "J'ai récemment mis en place un flux CI/CD personnel utilisant le registry de GitHub pour stocker mes images Docker, et un agent watchover sur le serveur pour récupérer et déployer ces images, avec possibilité de rollback.",
+        },
+        { type: "h2", text: "Enregistrement d'image avec github_token" },
+        {
+          type: "p",
+          text: "Le registry GitHub permet de pousser des images Docker authentifiées via un Personal Access Token (github_token). Voici le flux que j'utilise :",
+        },
+        { type: "code", language: "bash", code: "# Se connecter au registry GitHub\necho $GITHUB_TOKEN | docker login ghcr.io -u $GITHUB_USERNAME --password-stdin\n\n# Construire et taguer l'image\ndocker build -t ghcr.io/monutilisateur/monapp:latest .\n\ndocker push ghcr.io/monutilisateur/monapp:latest" },
+        { type: "h2", text: "Agent watchover sur le serveur" },
+        {
+          type: "p",
+          text: "Sur le serveur de production, un agent watchover surveille le registry et pull automatiquement la nouvelle image lorsqu'elle est disponible. Il peut aussi effectuer un rollback vers la version précédente en cas de problème.",
+        },
+        { type: "ul", items: [
+          "Watchover surveille les nouveaux tags sur ghcr.io",
+          "Pull automatique de l'image sur le serveur",
+          "Redémarrage du conteneur avec la nouvelle version",
+          "Rollback possible vers la version précédente en un clic",
+        ]},
+        { type: "h2", text: "Avantages de ce flux" },
+        {
+          type: "p",
+          text: "Simple à mettre en place, sans infrastructure lourde, et adapté aux projets personnels ou aux petites équipes.",
+        },
+      ],
+      sources: [],
+    },
+    {
+      id: "jenkins-pipelines-bonnes-pratiques",
+      image: coverDocker,
+      title: "Jenkins : créer ses pipelines et bonnes pratiques",
+      excerpt:
+        "Comment exécuter des pipelines dans Jenkins, structurer les étapes et appliquer quelques bonnes pratiques d'intégration continue découvertes récemment.",
+      category: "CI/CD",
+      author: profile.name,
+      date: "2026-01-15",
+      readTime: "8 min",
+      slug: "jenkins-pipelines-bonnes-pratiques",
+      content: [
+        {
+          type: "p",
+          text: "Je viens de découvrir Jenkins et la création de pipelines CI/CD. Voici comment je structure mes pipelines et quelles bonnes pratiques j'applique.",
+        },
+        { type: "h2", text: "Structure d'un pipeline Jenkins" },
+        {
+          type: "code", language: "groovy", code: "pipeline {\n    agent any\n\n    stages {\n        stage('Build') {\n            steps {\n                sh 'docker build -t monapp:latest .'\n            }\n        }\n        stage('Test') {\n            steps {\n                sh 'docker run monapp:latest npm test'\n            }\n        }\n        stage('Deploy') {\n            steps {\n                sh './deploy.sh'\n            }\n        }\n    }\n\n    post {\n        failure {\n            mail to: 'team@example.com', subject: 'Pipeline Échoué'\n        }\n    }\n}" },
+        { type: "h2", text: "Étapes clés à suivre" },
+        {
+          type: "ol", items: [
+            "Déclarer l'agent (où s'exécute le pipeline)",
+            "Définir les stages (Build, Test, Deploy...)",
+            "Ajouter des steps concrets dans chaque stage",
+            "Configurer les actions post-pipeline (notifications, nettoyage)",
+          ]},
+        { type: "h2", text: "Bonnes pratiques" },
+        {
+          type: "ul", items: [
+            "Un stage = une responsabilité",
+            "Toujours gérer les échecs (post { failure { ... } })",
+            "Ne pas mettre de secrets en dur dans le Jenkinsfile",
+            "Utiliser des paramètres pour rendre le pipeline réutilisable",
+          ]},
+      ],
+      sources: [],
     },
   ],
   en: [
     {
-      id: "kubernetes-dra-gpu-scheduling",
-      image: coverK8s,
-      title:
-        "Kubernetes 1.32+ & Dynamic Resource Allocation (DRA): The Post-Limits Era",
-      excerpt:
-        "Traditional 'requests/limits' struggle with AI & GPU workloads. Discover how DRA reinvents hardware allocation in Kubernetes.",
-      category: "Kubernetes",
-      author: profile.name,
-      date: "2026-03-15",
-      readTime: "9 min",
-      slug: "kubernetes-dra-gpu-scheduling",
-      content: [
-        {
-          type: "p",
-          text: "For years, CPU and memory requests/limits served container scheduling well. However, the surge in AI workloads and specialized hardware (GPUs, TPUs, SR-IOV) exposed structural limitations. Kubernetes 1.32 accelerates the shift toward Dynamic Resource Allocation (DRA).",
-        },
-        { type: "h2", text: "The Problem with Opaque GPU Allocation" },
-        {
-          type: "p",
-          text: "Historically, requesting `nvidia.com/gpu: 1` locked an entire device without visibility into vRAM, CUDA cores, or NVLink topology. DRA introduces structured claim parameters and ResourceSlices.",
-        },
-        {
-          type: "code",
-          language: "yaml",
-          code: `apiVersion: resource.k8s.io/v1alpha3
-kind: ResourceClaim
-metadata:
-  name: gpu-claim
-spec:
-  devices:
-    requests:
-      - name: req-gpu
-        deviceClassName: gpu.nvidia.com
-        selectors:
-          - cel:
-              expression: "device.driver == '550.54' && device.memory >= 24Gi"`,
-        },
-        {
-          type: "quote",
-          text: "DRA transforms Kubernetes from a container orchestrator into an execution platform for heterogeneous infrastructure.",
-        },
-      ],
-    },
-    {
-      id: "docker-containerd-build-cloud",
+      id: "devops-essential-tools-2026",
       image: coverDocker,
-      title: "Docker & Containerd Store: Speed Up CI/CD Builds by 70%",
+      title: "10 Essential DevOps Tools in 2026",
       excerpt:
-        "Full integration of the containerd image store inside Docker Engine changes image storage and layer caching forever.",
-      category: "Docker",
+        "A selection of tools that make every DevOps engineer's daily life easier: CI/CD, containers, observability, IaC, and debugging.",
+      category: "Tools",
       author: profile.name,
-      date: "2026-02-28",
-      readTime: "7 min",
-      slug: "docker-containerd-build-cloud",
-      content: [
-        {
-          type: "p",
-          text: "The convergence between the classic Docker Engine and the `containerd` runtime is complete. Enabling the containerd store enables native multi-architecture support and seamless BuildKit caching.",
-        },
-        { type: "h2", text: "Painless Multi-Arch Builds" },
-        {
-          type: "code",
-          language: "dockerfile",
-          code: `# syntax=docker/dockerfile:1.7
-FROM --platform=$BUILDPLATFORM node:24-alpine AS builder
-WORKDIR /app
-COPY package.json pnpm-lock.yaml ./
-RUN --mount=type=cache,target=/root/.local/share/pnpm/store \\
-    pnpm install --frozen-lockfile
-
-COPY . .
-RUN pnpm build
-
-FROM node:24-alpine AS runtime
-WORKDIR /app
-COPY --from=builder /app/dist ./dist
-USER node
-CMD ["node", "dist/main.js"]`,
-        },
-        {
-          type: "quote",
-          text: "Stop storing build dependencies in final images: let BuildKit's cache do the heavy lifting.",
-        },
-      ],
-    },
-    {
-      id: "opentelemetry-ebpf-observability",
-      image: coverOtel,
-      title: "eBPF-powered OpenTelemetry: Zero-Code Auto-Instrumentation",
-      excerpt:
-        "Combining eBPF kernel probes with OpenTelemetry revolutionizes metric and trace collection without touching application code.",
-      category: "Observability",
-      author: profile.name,
-      date: "2026-03-02",
-      readTime: "10 min",
-      slug: "opentelemetry-ebpf-observability",
-      content: [
-        {
-          type: "p",
-          text: "The era of embedding SDKs into every microservice is coming to an end. Extended Berkeley Packet Filters (eBPF) capture system calls, network flows, and HTTP/gRPC latency directly from the Linux Kernel.",
-        },
-        {
-          type: "code",
-          language: "yaml",
-          code: `apiVersion: opentelemetry.io/v1alpha1
-kind: OpenTelemetryCollector
-metadata:
-  name: otel-ebpf-agent
-spec:
-  config: |
-    receivers:
-      ebpf:
-        network:
-          enable: true
-        http:
-          enable: true
-    exporters:
-      otlphttp/tempo:
-        endpoint: http://tempo:4318
-    service:
-      pipelines:
-        traces:
-          receivers: [ebpf]
-          exporters: [otlphttp/tempo]`,
-        },
-        {
-          type: "quote",
-          text: "eBPF observability covers 80% of instrumentation needs out of the box, without requiring recompilation.",
-        },
-      ],
-    },
-    {
-      id: "opentofu-gitops-infrastructure",
-      image: coverGitOps,
-      title: "OpenTofu 1.9+ & GitOps: Beyond Terraform with Encrypted State",
-      excerpt:
-        "OpenTofu drives open-source IaC forward with native state encryption and deep Argo CD integration.",
-      category: "GitOps",
-      author: profile.name,
-      date: "2026-02-10",
+      date: "2026-01-10",
       readTime: "8 min",
-      slug: "opentofu-gitops-infrastructure",
+      slug: "devops-essential-tools-2026",
       content: [
         {
           type: "p",
-          text: "Following Terraform's license shift, OpenTofu delivered highly requested community features: end-to-end state encryption and dynamic module evaluation.",
+          text: "The DevOps role evolves quickly, but some tools remain essential. Here is a selection of 10 tools that deserve a place in your toolbox in 2026.",
         },
+        { type: "h2", text: "1. Docker & containerd" },
         {
-          type: "code",
-          language: "hcl",
-          code: `opentofu {
-  encryption {
-    key_provider "aws_kms" "main" {
-      kms_key_id = "arn:aws:kms:eu-west-3:123456789:key/abc-123"
-      region     = "eu-west-3"
-    }
-    method "aes_gcm" "strict" {
-      keys = key_provider.aws_kms.main
-    }
-    state {
-      method = method.aes_gcm.strict
-    }
-  }
-}`,
+          type: "p",
+          text: "The undisputed standard for packaging and running applications consistently from a workstation to production.",
         },
+        { type: "h2", text: "2. Kubernetes" },
         {
-          type: "quote",
-          text: "OpenTofu returns Infrastructure-as-Code to an open, secure model designed for modern GitOps.",
+          type: "p",
+          text: "The reference container orchestrator for managing your workloads at scale.",
         },
+        { type: "h2", text: "3. GitHub Actions / GitLab CI" },
+        {
+          type: "p",
+          text: "To automate your build, test, and deployment pipelines directly from your Git repository.",
+        },
+        { type: "h2", text: "4. Terraform / OpenTofu" },
+        {
+          type: "p",
+          text: "Infrastructure as Code to provision your infrastructure declaratively and in a versioned manner.",
+        },
+        { type: "h2", text: "5. Prometheus & Grafana" },
+        {
+          type: "p",
+          text: "The classic duo to collect and visualize metrics of your systems and applications.",
+        },
+        { type: "h2", text: "6. OpenTelemetry" },
+        {
+          type: "p",
+          text: "The open standard for instrumentation, collection, and export of telemetry data (traces, metrics, logs).",
+        },
+        { type: "h2", text: "7. Ansible" },
+        {
+          type: "p",
+          text: "For configuration management and agentless automation on your servers.",
+        },
+        { type: "h2", text: "8. Helm" },
+        {
+          type: "p",
+          text: "The Kubernetes package manager to deploy and manage your applications on a cluster.",
+        },
+        { type: "h2", text: "9. kubectl" },
+        {
+          type: "p",
+          text: "The essential command-line tool to interact with your Kubernetes clusters on a daily basis.",
+        },
+        { type: "h2", text: "10. jq" },
+        {
+          type: "p",
+          text: "A lightweight and powerful utility to manipulate and filter JSON from the terminal.",
+        },
+        { type: "quote", text: "The best tools are those that save you time without adding complexity." },
       ],
     },
     {
-      id: "nodejs-native-typescript-corepack",
-      image: coverGitlab,
-      title: "Node.js 24 LTS: Execute TypeScript Without Build Steps",
+      id: "devops-weekly-news-k8s-ebpf",
+      image: coverK8s,
+      title: "Weekly News: Kubernetes 1.33 and eBPF",
       excerpt:
-        "Node.js natively strips TypeScript annotations on the fly. How does this streamline CI/CD pipelines?",
-      category: "TypeScript",
+        "Kubernetes 1.33 arrives with new scheduling features, and eBPF continues to establish itself for real-time network observability.",
+      category: "News",
       author: profile.name,
-      date: "2026-01-20",
+      date: "2026-01-17",
       readTime: "6 min",
-      slug: "nodejs-native-typescript-corepack",
+      slug: "devops-weekly-news-k8s-ebpf",
       content: [
         {
           type: "p",
-          text: "With Node.js 24 LTS, type stripping is enabled by default. The V8 engine removes type annotations on the fly, running `.ts` files directly without transpilation steps.",
+          text: "This week in the Kubernetes and cloud native ecosystem, two topics stand out: the upcoming release of Kubernetes 1.33 and eBPF advancements for observability.",
         },
+        { type: "h2", text: "Kubernetes 1.33" },
+        {
+          type: "p",
+          text: "Kubernetes version 1.33 introduces scheduler improvements, particularly for GPU workloads and dynamic resource allocation (DRA). Several betas move to stable, making heterogeneous infrastructure management easier in production.",
+        },
+        { type: "h2", text: "eBPF for Observability" },
+        {
+          type: "p",
+          text: "eBPF (extended Berkeley Packet Filter) is establishing itself as the technology of choice for observing network traffic and system calls without manual instrumentation. Tools like Cilium and Tetragon continue to gain ground.",
+        },
+        { type: "ul", items: [
+          "DRA (Dynamic Resource Allocation) moves toward stability in K8s 1.33",
+          "Cilium 1.17 improves eBPF routing performance",
+          "New default Seccomp security profiles, stricter by default",
+        ]},
+        { type: "p", text: "Stay up to date: test these features on a staging cluster before any production rollout." },
+      ],
+      sources: [
+        { label: "Kubernetes 1.33 Release Notes", url: "https://kubernetes.io/blog/2026/01/kubernetes-1-33/" },
+        { label: "eBPF Foundation", url: "https://ebpf.io/" },
+      ],
+    },
+    {
+      id: "devops-weekly-news-cicd",
+      image: coverGitlab,
+      title: "Weekly News: GitHub Actions and GitLab CI",
+      excerpt:
+        "GitHub Actions introduces native ARM64 runners, while GitLab CI strengthens security and caching features.",
+      category: "News",
+      author: profile.name,
+      date: "2026-01-14",
+      readTime: "5 min",
+      slug: "devops-weekly-news-cicd",
+      content: [
+        {
+          type: "p",
+          text: "The two main CI/CD platforms on the market announce notable updates this week, with a focus on performance and security.",
+        },
+        { type: "h2", text: "GitHub Actions" },
+        {
+          type: "p",
+          text: "GitHub deploys native ARM64 hosted runners, allowing you to build and test your applications on Apple Silicon and Graviton architectures without emulation.",
+        },
+        { type: "h2", text: "GitLab CI" },
+        {
+          type: "p",
+          text: "GitLab strengthens security integration (SAST, DAST) directly in pipelines, with improved caching to reduce build times.",
+        },
+        { type: "ul", items: [
+          "GitHub Actions ARM64 runners available for all plans",
+          "GitLab CI: new branch-scoped cache",
+          "Secret detection pushed in real time within merge requests",
+        ]},
+        { type: "quote", text: "A fast and secure CI is the foundation of reliable continuous deployment." },
+      ],
+      sources: [
+        { label: "GitHub Actions Documentation", url: "https://docs.github.com/en/actions" },
+        { label: "GitLab CI/CD Documentation", url: "https://docs.gitlab.com/ee/ci/" },
+      ],
+    },
+    {
+      id: "devops-weekly-news-observability",
+      image: coverOtel,
+      title: "Weekly News: OpenTelemetry and Observability",
+      excerpt:
+        "OpenTelemetry progresses toward stability for zero-code instrumentation, and new backends align with the standard.",
+      category: "News",
+      author: profile.name,
+      date: "2026-01-12",
+      readTime: "7 min",
+      slug: "devops-weekly-news-observability",
+      content: [
+        {
+          type: "p",
+          text: "Observability continues its transformation with OpenTelemetry, which simplifies instrumentation without code changes, and new backends adopting the standard.",
+        },
+        { type: "h2", text: "Zero-code Instrumentation" },
+        {
+          type: "p",
+          text: "OpenTelemetry now offers automatic instrumentation for several languages without additional code, lowering the barrier to entry for observability.",
+        },
+        { type: "h2", text: "eBPF and Distributed Tracing" },
+        {
+          type: "p",
+          text: "The combination of eBPF + OpenTelemetry allows collecting distributed traces directly at the kernel level, with minimal performance impact.",
+        },
+        { type: "ul", items: [
+          "OpenTelemetry Zero-code: extended support for Java, Python, and Node.js",
+          "New OTel-compatible backends: Grafana Tempo, Honeycomb, Datadog",
+          "Reduced tracing overhead thanks to eBPF",
+        ]},
+        { type: "p", text: "If you haven't already, start by instrumenting a critical service with OpenTelemetry to measure the visibility gain." },
+      ],
+      sources: [
+        { label: "OpenTelemetry Zero-code Instrumentation", url: "https://opentelemetry.io/docs/zero-code/" },
+        { label: "OpenTelemetry Collector", url: "https://opentelemetry.io/docs/collector/" },
+      ],
+    },
+    {
+      id: "devops-tip-debug-network-k8s",
+      image: coverNginx,
+      title: "DevOps Tip: Debug Kubernetes Networking with kubectl debug",
+      excerpt:
+        "Use `kubectl debug` to launch an ephemeral container in an existing pod and diagnose connectivity issues.",
+      category: "Tip",
+      author: profile.name,
+      date: "2026-01-08",
+      readTime: "4 min",
+      slug: "devops-tip-debug-network-k8s",
+      content: [
+        {
+          type: "p",
+          text: "When a pod cannot reach a service or database, network diagnostics in Kubernetes can be tedious. `kubectl debug` offers a quick method to inspect the network without modifying the target pod.",
+        },
+        { type: "h2", text: "The Trick" },
         {
           type: "code",
           language: "bash",
-          code: `# Execute TypeScript directly in Node.js 24+
-node --enable-source-maps src/index.ts`,
+          code: "# Launch a debug container in the pod's namespace\nkubectl debug -it my-pod --image=nicolaka/netshoot --share-processes --target=my-container\n\n# Inside the debug container, test connectivity\ndig my-service.my-namespace.svc.cluster.local\ncurl -v http://my-service:8080\nnc -zv database 5432",
         },
+        { type: "h2", text: "Why It's Useful" },
         {
-          type: "quote",
-          text: "Fewer dependencies in package.json mean faster build pipelines and smaller attack surfaces.",
-        },
+          type: "ul", items: [
+            "No modification of the production pod is required",
+            "nicolaka/netshoot includes dig, curl, nc, tcpdump, and more",
+            "The container is ephemeral: it disappears once debugging is done",
+          ]},
+        { type: "quote", text: "Always clean up debugging resources after use to avoid cluttering the cluster." },
+      ],
+      sources: [
+        { label: "Kubernetes Docs — Debug Running Pods", url: "https://kubernetes.io/docs/tasks/debug/debug-application/debug-running-pod/" },
       ],
     },
     {
-      id: "zod-type-safe-contracts",
-      image: coverZod,
-      title: "Zod v3.24+: Runtime Type Safety from Edge to Server",
+      id: "devops-weekly-news-iac-opentofu",
+      image: coverGitOps,
+      title: "Weekly News: OpenTofu, Terraform and Pulumi",
       excerpt:
-        "Runtime validation and OpenAPI generation make Zod essential for modern Serverless and Web applications.",
-      category: "TypeScript",
+        "OpenTofu 1.9 stabilizes state encryption, Terraform evolves with new providers, and Pulumi strengthens Python support.",
+      category: "News",
       author: profile.name,
-      date: "2026-02-05",
-      readTime: "7 min",
-      slug: "zod-type-safe-contracts",
+      date: "2026-01-05",
+      readTime: "6 min",
+      slug: "devops-weekly-news-iac-opentofu",
       content: [
         {
           type: "p",
-          text: "As full-stack frameworks blur the client-server boundary, Zod guarantees runtime safety across API endpoints and Server Actions.",
+          text: "Infrastructure as Code remains at the heart of DevOps practices. This week, OpenTofu, Terraform, and Pulumi announce significant advancements.",
         },
+        { type: "h2", text: "OpenTofu 1.9" },
         {
-          type: "code",
-          language: "typescript",
-          code: `import { z } from "zod"
-
-export const userRegistrationSchema = z.object({
-  email: z.string().email(),
-  password: z.string().min(12),
-  role: z.enum(["USER", "ADMIN"]).default("USER"),
-})
-
-export type UserRegistration = z.infer<typeof userRegistrationSchema>`,
+          type: "p",
+          text: "OpenTofu, the open source fork of Terraform, stabilizes state encryption and improves planning performance on large states.",
         },
+        { type: "h2", text: "Terraform and Pulumi" },
         {
-          type: "quote",
-          text: "Never trust raw user input: validate it at the boundary with an immutable schema.",
+          type: "p",
+          text: "Terraform introduces new cloud providers, while Pulumi strengthens its Python SDK for data and ML workloads.",
+        },
+        { type: "ul", items: [
+          "OpenTofu 1.9: stable state encryption and faster plan",
+          "New Terraform providers for Azure AI and AWS Bedrock",
+          "Pulumi Python SDK: improved support for ML workloads",
+        ]},
+        { type: "p", text: "Whatever your IaC tool, code reviews and state tests should be part of your CI/CD pipeline." },
+      ],
+      sources: [
+        { label: "OpenTofu Documentation", url: "https://opentofu.org/docs/" },
+        { label: "Terraform Registry", url: "https://registry.terraform.io/" },
+        { label: "Pulumi Documentation", url: "https://www.pulumi.com/docs/" },
+      ],
+    },
+    {
+      id: "discovery-mdocs",
+      image: coverNginx,
+      title: "Discovering Mdocs for Project Documentation",
+      excerpt:
+        "Personal mini-doc about Mdocs, a tool I recently discovered to document my projects in a simple and structured way.",
+      category: "Discovery",
+      author: profile.name,
+      date: "2026-01-20",
+      readTime: "5 min",
+      slug: "discovery-mdocs",
+      content: [
+        {
+          type: "p",
+          text: "I recently discovered Mdocs, a lightweight tool to generate documentation from Markdown files. Here is my personal feedback, without referencing external documentation.",
+        },
+        { type: "h2", text: "Why Mdocs" },
+        {
+          type: "p",
+          text: "I needed a simple way to document my projects without setting up a heavy solution. Mdocs transforms Markdown files into a static documentation site, easy to host anywhere.",
+        },
+        { type: "h2", text: "How I Use It" },
+        {
+          type: "ul", items: [
+            "Write documentation in Markdown inside a /docs folder",
+            "Run Mdocs to generate the static HTML site",
+            "Deploy the result on any static hosting",
+          ]},
+        { type: "h2", text: "What I Learned" },
+        {
+          type: "p",
+          text: "It's quick to pick up, ideal for small and medium projects that want clean documentation without complexity.",
         },
       ],
+      sources: [],
+    },
+    {
+      id: "cicd-github-registry-watchover",
+      image: coverGitlab,
+      title: "DIY CI/CD: GitHub Registry, token and watchover agent with rollback",
+      excerpt:
+        "How I use the GitHub Container Registry with a github_token to push images, and a watchover agent on the server to pull images and handle rollback.",
+      category: "CI/CD",
+      author: profile.name,
+      date: "2026-01-18",
+      readTime: "7 min",
+      slug: "cicd-github-registry-watchover",
+      content: [
+        {
+          type: "p",
+          text: "I recently set up a personal CI/CD flow using GitHub Container Registry to store Docker images, and a watchover agent on the server to pull and deploy these images, with rollback capability.",
+        },
+        { type: "h2", text: "Pushing Images with github_token" },
+        {
+          type: "p",
+          text: "GitHub Container Registry allows pushing Docker images authenticated via a Personal Access Token (github_token). Here is the flow I use:",
+        },
+        { type: "code", language: "bash", code: "# Log in to GitHub Container Registry\necho $GITHUB_TOKEN | docker login ghcr.io -u $GITHUB_USERNAME --password-stdin\n\n# Build and tag the image\ndocker build -t ghcr.io/myuser/myapp:latest .\n\ndocker push ghcr.io/myuser/myapp:latest" },
+        { type: "h2", text: "Watchover Agent on the Server" },
+        {
+          type: "p",
+          text: "On the production server, a watchover agent monitors the registry and automatically pulls the new image when available. It can also rollback to the previous version if something goes wrong.",
+        },
+        { type: "ul", items: [
+          "Watchover watches for new tags on ghcr.io",
+          "Automatic image pull on the server",
+          "Container restart with the new version",
+          "One-click rollback to the previous version",
+        ]},
+        { type: "h2", text: "Benefits of This Flow" },
+        {
+          type: "p",
+          text: "Simple to set up, no heavy infrastructure, suitable for personal projects or small teams.",
+        },
+      ],
+      sources: [],
+    },
+    {
+      id: "jenkins-pipelines-best-practices",
+      image: coverDocker,
+      title: "Jenkins: Creating Pipelines and Best Practices",
+      excerpt:
+        "How to run pipelines in Jenkins, structure stages, and apply some CI/CD best practices I recently discovered.",
+      category: "CI/CD",
+      author: profile.name,
+      date: "2026-01-15",
+      readTime: "8 min",
+      slug: "jenkins-pipelines-best-practices",
+      content: [
+        {
+          type: "p",
+          text: "I recently discovered Jenkins and pipeline creation. Here is how I structure my pipelines and the best practices I apply.",
+        },
+        { type: "h2", text: "Jenkins Pipeline Structure" },
+        {
+          type: "code", language: "groovy", code: "pipeline {\n    agent any\n\n    stages {\n        stage('Build') {\n            steps {\n                sh 'docker build -t myapp:latest .'\n            }\n        }\n        stage('Test') {\n            steps {\n                sh 'docker run myapp:latest npm test'\n            }\n        }\n        stage('Deploy') {\n            steps {\n                sh './deploy.sh'\n            }\n        }\n    }\n\n    post {\n        failure {\n            mail to: 'team@example.com', subject: 'Pipeline Failed'\n        }\n    }\n}" },
+        { type: "h2", text: "Key Steps to Follow" },
+        {
+          type: "ol", items: [
+            "Declare the agent (where the pipeline runs)",
+            "Define stages (Build, Test, Deploy...)",
+            "Add concrete steps in each stage",
+            "Configure post-pipeline actions (notifications, cleanup)",
+          ]},
+        { type: "h2", text: "Best Practices" },
+        {
+          type: "ul", items: [
+            "One stage = one responsibility",
+            "Always handle failures (post { failure { ... } })",
+            "Never hardcode secrets in the Jenkinsfile",
+            "Use parameters to make the pipeline reusable",
+          ]},
+      ],
+      sources: [],
     },
   ],
 };
 
-/**
- * Sources officielles des articles, indexées par `id` donc partagées entre les
- * locales (les URL et les intitulés de documentation ne se traduisent pas).
- * Chaque URL a été vérifiée en HTTP 200 : le lecteur peut remonter à la
- * documentation primaire et vérifier les affirmations de l'article.
- */
 const postSources: Record<string, BlogSource[]> = {
-  "kubernetes-dra-gpu-scheduling": [
-    {
-      label: "Kubernetes Docs — Dynamic Resource Allocation",
-      url: "https://kubernetes.io/docs/concepts/scheduling-eviction/dynamic-resource-allocation/",
-    },
-    {
-      label: "KEP-3063 — Dynamic Resource Allocation (enhancement proposal)",
-      url: "https://github.com/kubernetes/enhancements/tree/master/keps/sig-node/3063-dynamic-resource-allocation",
-    },
+  "devops-news-semaine-k8s-ebpf": [
+    { label: "Kubernetes 1.33 Release Notes", url: "https://kubernetes.io/blog/2026/01/kubernetes-1-33/" },
+    { label: "eBPF Foundation", url: "https://ebpf.io/" },
   ],
-  "docker-containerd-build-cloud": [
-    {
-      label: "Docker Docs — containerd image store",
-      url: "https://docs.docker.com/storage/containerd/",
-    },
-    {
-      label: "Docker Docs — BuildKit cache backends",
-      url: "https://docs.docker.com/build/cache/backends/",
-    },
-    {
-      label: "Docker Docs — Dockerfile reference (RUN --mount)",
-      url: "https://docs.docker.com/reference/dockerfile/",
-    },
+  "devops-news-semaine-cicd": [
+    { label: "GitHub Actions Documentation", url: "https://docs.github.com/en/actions" },
+    { label: "GitLab CI/CD Documentation", url: "https://docs.gitlab.com/ee/ci/" },
   ],
-  "opentelemetry-ebpf-observability": [
-    {
-      label: "OpenTelemetry Docs — Zero-code instrumentation",
-      url: "https://opentelemetry.io/docs/zero-code/",
-    },
-    {
-      label: "OpenTelemetry eBPF Instrumentation (dépôt officiel)",
-      url: "https://github.com/open-telemetry/opentelemetry-ebpf-instrumentation",
-    },
-    {
-      label: "OpenTelemetry Docs — Languages",
-      url: "https://opentelemetry.io/docs/languages/",
-    },
+  "devops-news-semaine-observability": [
+    { label: "OpenTelemetry Zero-code Instrumentation", url: "https://opentelemetry.io/docs/zero-code/" },
+    { label: "OpenTelemetry Collector", url: "https://opentelemetry.io/docs/collector/" },
   ],
-  "opentofu-gitops-infrastructure": [
-    {
-      label: "OpenTofu Docs — v1.9",
-      url: "https://opentofu.org/docs/v1.9/",
-    },
-    {
-      label: "OpenTofu Docs — State encryption",
-      url: "https://opentofu.org/docs/language/state/encryption/",
-    },
-    {
-      label: "OpenGitOps — principes",
-      url: "https://opengitops.dev/",
-    },
+  "devops-astuce-debug-reseau-k8s": [
+    { label: "Kubernetes Docs — Debug Running Pods", url: "https://kubernetes.io/docs/tasks/debug/debug-application/debug-running-pod/" },
   ],
-  "nodejs-native-typescript-corepack": [
-    {
-      label: "Node.js Docs — TypeScript (type stripping)",
-      url: "https://nodejs.org/api/typescript.html",
-    },
-    {
-      label: "Node.js v24.0.0 — notes de version",
-      url: "https://nodejs.org/en/blog/release/v24.0.0",
-    },
-    {
-      label: "Node.js Docs — Corepack",
-      url: "https://nodejs.org/api/corepack.html",
-    },
+  "devops-news-semaine-iac-opentofu": [
+    { label: "OpenTofu Documentation", url: "https://opentofu.org/docs/" },
+    { label: "Terraform Registry", url: "https://registry.terraform.io/" },
+    { label: "Pulumi Documentation", url: "https://www.pulumi.com/docs/" },
   ],
-  "zod-type-safe-contracts": [
-    {
-      label: "Zod Docs",
-      url: "https://zod.dev/",
-    },
-    {
-      label: "Zod v4 — changelog",
-      url: "https://zod.dev/v4/changelog",
-    },
+  "devops-weekly-news-k8s-ebpf": [
+    { label: "Kubernetes 1.33 Release Notes", url: "https://kubernetes.io/blog/2026/01/kubernetes-1-33/" },
+    { label: "eBPF Foundation", url: "https://ebpf.io/" },
+  ],
+  "devops-weekly-news-cicd": [
+    { label: "GitHub Actions Documentation", url: "https://docs.github.com/en/actions" },
+    { label: "GitLab CI/CD Documentation", url: "https://docs.gitlab.com/ee/ci/" },
+  ],
+  "devops-weekly-news-observability": [
+    { label: "OpenTelemetry Zero-code Instrumentation", url: "https://opentelemetry.io/docs/zero-code/" },
+    { label: "OpenTelemetry Collector", url: "https://opentelemetry.io/docs/collector/" },
+  ],
+  "devops-tip-debug-network-k8s": [
+    { label: "Kubernetes Docs — Debug Running Pods", url: "https://kubernetes.io/docs/tasks/debug/debug-application/debug-running-pod/" },
+  ],
+  "devops-weekly-news-iac-opentofu": [
+    { label: "OpenTofu Documentation", url: "https://opentofu.org/docs/" },
+    { label: "Terraform Registry", url: "https://registry.terraform.io/" },
+    { label: "Pulumi Documentation", url: "https://www.pulumi.com/docs/" },
   ],
 };
 

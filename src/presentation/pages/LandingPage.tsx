@@ -7,6 +7,7 @@ import { Header } from "@/components/organisms/Header";
 import { HeroSection } from "@/components/organisms/HeroSection";
 import { SkillsSection } from "@/components/organisms/SkillsSection";
 import { WorksSection } from "@/components/organisms/WorksSection";
+import { ExperienceTestimonialsSection } from "@/components/organisms/ExperienceTestimonialsSection";
 import { getBlogPosts } from "@/data/blog";
 import {
   footerSocialLinks,
@@ -118,6 +119,7 @@ export function LandingPage() {
         devopsSkills={devopsSkills.map((skill) => ({ ...skill }))}
       />
       <WorksSection projects={getWorkProjects(locale)} />
+      <ExperienceTestimonialsSection />
       <BlogsSection posts={getBlogPosts(locale)} />
       <ContactSection />
       <Footer
