@@ -75,12 +75,11 @@ export function ExperienceTestimonialsSection({
             </h3>
 
             <div className="relative pl-8 space-y-8">
-              <div className="absolute left-2 top-0 bottom-0 w-0.5 bg-[#192742]" />
+              <div className="absolute left-3 top-[12px] bottom-[12px] w-0.5 bg-[#192742]" />
 
               {experienceProps.map((item) => (
                 <div key={item.id} className="relative group">
-                  <div className="absolute left-2 -top-1">
-                    <div className="w-3 h-3 rounded-full border-2 border-[#00C7FF] bg-[#000A1F] group-hover:border-[#fff] transition-colors" />
+                  <div className="absolute left-[6px] -top-1">
                   </div>
 
                   <div>

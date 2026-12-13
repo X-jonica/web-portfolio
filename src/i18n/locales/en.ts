@@ -68,8 +68,9 @@ const en: Dictionary = {
     pagination: "Achievements pagination",
   },
   blog: {
-    title: "Blog",
-    subtitle: "DevOps & Dev news and updates",
+    title: "Blog, Articles & Tools",
+    subtitle:
+      "DevOps news, technical articles and useful resources — security, IaC, CI/CD and AI agents.",
     viewMore: "View more",
     showLess: "Show less",
     subscribe: "Subscribe",
@@ -80,6 +81,10 @@ const en: Dictionary = {
     sources: "Sources",
     sourcesHint:
       "Every claim above is backed by its primary documentation. The links below have been verified.",
+    previous: "Previous article",
+    next: "Next article",
+    viewArticle: "Read article",
+    readingTime: "min read",
   },
   contact: {
     title: "Contact",

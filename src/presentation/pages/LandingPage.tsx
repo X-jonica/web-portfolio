@@ -8,6 +8,7 @@ import { HeroSection } from "@/components/organisms/HeroSection";
 import { SkillsSection } from "@/components/organisms/SkillsSection";
 import { WorksSection } from "@/components/organisms/WorksSection";
 import { ExperienceTestimonialsSection } from "@/components/organisms/ExperienceTestimonialsSection";
+import { ChatbotComponent } from "@/components/molecules/ChatbotComponent";
 import { getBlogPosts } from "@/data/blog";
 import {
   footerSocialLinks,
@@ -127,6 +128,7 @@ export function LandingPage() {
         socialLinks={footerSocialLinks}
         showCredit={false}
       />
+      <ChatbotComponent locale={locale} />
     </main>
   );
 }

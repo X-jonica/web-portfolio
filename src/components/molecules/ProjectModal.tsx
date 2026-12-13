@@ -71,9 +71,8 @@ export function ProjectModal({
         </button>
 
         {/* Hero Image */}
-        <div className="relative max-h-[320px] w-full overflow-hidden rounded-t-2xl">
+        <div className="relative max-h-[460px] w-full overflow-hidden rounded-t-2xl">
           <img src={project.image} alt={project.title} className="h-full w-full object-cover" />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#192742] to-transparent" />
         </div>
 
         {/* Content */}

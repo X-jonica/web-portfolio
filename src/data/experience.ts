@@ -20,7 +20,7 @@ export const experience: ExperienceItem[] = [
     role: "DevOps & Administrateur Système",
     company: "Orientation professionnelle",
     period: "2025 — Aujourd'hui",
-    location: "France",
+    location: "Fianarantsoa, Madagascar",
     domain: "devops",
     description:
       "Orientation DevOps et administration système. Participation à la configuration de services AWS (S3, Cognito) pour l'intégration d'applications, sous la supervision d'un professionnel DevOps.",
@@ -37,7 +37,7 @@ export const experience: ExperienceItem[] = [
     role: "Développeur Backend & Full-Stack",
     company: "Formation continue",
     period: "2024 — 2025",
-    location: "France",
+    location: "Fianarantsoa, Madagascar",
     domain: "backend",
     description:
       "Apprentissage du développement côté serveur avec PHP, Node.js et Python, complété par des cours de modélisation de bases de données et d'architecture logicielle.",
@@ -53,7 +53,7 @@ export const experience: ExperienceItem[] = [
     role: "Développeur Frontend",
     company: "Formation Udemy — Enzo",
     period: "2023 — 2024",
-    location: "France",
+    location: "Fianarantsoa, Madagascar",
     domain: "frontend",
     description:
       "Apprentissage des fondamentaux du développement frontend à travers un cours complet : HTML, CSS, JavaScript, frameworks modernes et bonnes pratiques d'intégration.",

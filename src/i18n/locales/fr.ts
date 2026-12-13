@@ -66,8 +66,9 @@ const fr = {
     pagination: "Pagination des réalisations",
   },
   blog: {
-    title: "Blog",
-    subtitle: "Des actus et nouvelles DevOps & Dev",
+    title: "Blog, Articles & Outils",
+    subtitle:
+      "Veille DevOps, articles techniques et ressources utiles — sécurité, IaC, CI/CD et agents IA.",
     viewMore: "Voir plus",
     showLess: "Voir moins",
     subscribe: "S'abonner",
@@ -78,6 +79,10 @@ const fr = {
     sources: "Sources",
     sourcesHint:
       "Chaque affirmation ci-dessus est rattachée à sa documentation primaire. Les liens ci-dessous ont été vérifiés.",
+    previous: "Article précédent",
+    next: "Article suivant",
+    viewArticle: "Lire l'article",
+    readingTime: "min de lecture",
   },
   contact: {
     title: "Contact",

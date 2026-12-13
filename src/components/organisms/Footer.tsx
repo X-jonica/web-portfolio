@@ -114,9 +114,6 @@ export function Footer({
         className="m-auto mt-8 w-full max-w-7xl border-t border-[#192742] pt-6 text-center sm:mt-4 sm:pt-4"
       >
         <p className="flex flex-col items-center justify-center">
-          <span className="inline-flex items-center text-xs font-bold tracking-widest uppercase">
-            {t("footer.madeWith")}
-          </span>
           <div className="mt-2">
             <CopyrightText text={copyrightText} />
           </div>

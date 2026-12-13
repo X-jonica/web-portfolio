@@ -32,6 +32,43 @@ interface LocalizedProject
 
 const localizedProjects: LocalizedProject[] = [
   {
+    id: "e-auto-code",
+    image: "/images/projects/auto-code-home.png",
+    title: "e-auto-code",
+    role: {
+      fr: "Développeur Fullstack & DevOps",
+      en: "Fullstack Developer & DevOps",
+    },
+    description: {
+      fr: "Assistant intelligent pour le code de la route à Madagascar — préparation au permis, chat IA et gestion des leçons.",
+      en: "Smart assistant for the Malagasy highway code — driving licence preparation, AI chat and lesson management.",
+    },
+    longDescription: {
+      fr: "e-auto-code est une plateforme complète d'apprentissage et de préparation au code de la route à Madagascar. Elle propose un assistant conversationnel basé sur l'IA (Gemini, Groq, Cloudflare Workers AI, OpenRouter avec bascule automatique), un système d'authentification avec OTP par email, des rôles d'usager (conducteur, passager, piéton, citoyen), un espace administrateur pour gérer les utilisateurs et importer des leçons PDF, le tout avec une architecture frontend React / TypeScript et un backend Node.js / Express / PostgreSQL (Drizzle ORM), déployé sur Vercel.",
+      en: "e-auto-code is a complete platform for learning and preparing for the Malagasy highway code. It features an AI-powered conversational assistant (Gemini, Groq, Cloudflare Workers AI, OpenRouter with automatic failover), email OTP authentication, user roles (driver, passenger, pedestrian, citizen), an admin dashboard to manage users and import PDF lessons, all built with a React / TypeScript frontend and a Node.js / Express / PostgreSQL (Drizzle ORM) backend, deployed on Vercel.",
+    },
+    liveUrl: "https://e-auto-code-frontend-gamma.vercel.app/",
+    githubUrl: "/",
+    tags: ["React", "TypeScript", "Node.js", "Express", "PostgreSQL", "Gemini AI", "Drizzle ORM", "Vercel"],
+    technologies: [
+      "React 18",
+      "TypeScript",
+      "Tailwind CSS",
+      "React Router",
+      "TanStack Query",
+      "i18next",
+      "Node.js",
+      "Express",
+      "PostgreSQL",
+      "Drizzle ORM",
+      "Gemini API",
+      "bcryptjs",
+      "JWT",
+      "Zod",
+      "Vercel",
+    ],
+  },
+  {
     id: "agroesthet",
     image: "/images/projects/AgroEsthet.png",
     title: "AgroEsthet",

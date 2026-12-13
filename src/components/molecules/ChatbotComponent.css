@@ -1,0 +1,199 @@
+/* ChatbotComponent Styles - Portfolio Theme */
+
+@keyframes slide-up {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.chatbot-animate-slide-up {
+  animation: slide-up 0.3s ease-out forwards;
+}
+
+.chatbot-animate-fade-in {
+  animation: fade-in 0.25s ease-out forwards;
+}
+
+/* Scrollbar stylée - thème portfolio */
+.chatbot-scroll-area::-webkit-scrollbar {
+  width: 6px;
+}
+
+.chatbot-scroll-area::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.chatbot-scroll-area::-webkit-scrollbar-thumb {
+  background-color: #ffffff26;
+  border-radius: 10px;
+  backdrop-filter: blur(5px);
+}
+
+.chatbot-scroll-area::-webkit-scrollbar-thumb:hover {
+  background-color: #ffffff40;
+}
+
+/* Markdown styles dans la bulle - thème portfolio */
+.chatbot-markdown code {
+  background-color: var(--color-panel, #192742);
+  color: var(--color-primary, #00c7ff);
+  padding: 0.125rem 0.375rem;
+  border-radius: 0.25rem;
+  font-size: 0.8125rem;
+  font-family: var(--font-mono, "Geist Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace);
+  border: 1px solid var(--color-border, #192742);
+}
+
+.chatbot-markdown pre {
+  background-color: var(--color-background, #000a1f);
+  color: var(--color-foreground, #ffffff);
+  padding: 0.75rem;
+  border-radius: 0.5rem;
+  overflow-x: auto;
+  margin-top: 0.5rem;
+  margin-bottom: 0.5rem;
+  border: 1px solid var(--color-border, #192742);
+}
+
+.chatbot-markdown pre code {
+  background-color: transparent;
+  padding: 0;
+  color: inherit;
+  font-size: 0.8125rem;
+  border: none;
+}
+
+.chatbot-markdown a {
+  color: var(--color-primary, #00c7ff);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.chatbot-markdown a:hover {
+  color: var(--color-accent-light, #009ac5);
+}
+
+.chatbot-markdown ul {
+  list-style-type: disc;
+  list-style-position: inside;
+  margin-top: 0.5rem;
+  margin-bottom: 0.5rem;
+  padding-left: 0.5rem;
+}
+
+.chatbot-markdown ul li {
+  margin-top: 0.25rem;
+}
+
+.chatbot-markdown ol {
+  list-style-type: decimal;
+  list-style-position: inside;
+  margin-top: 0.5rem;
+  margin-bottom: 0.5rem;
+  padding-left: 0.5rem;
+}
+
+.chatbot-markdown ol li {
+  margin-top: 0.25rem;
+}
+
+.chatbot-markdown h1,
+.chatbot-markdown h2 {
+  font-size: 1rem;
+  font-weight: 600;
+  margin-top: 0.5rem;
+  margin-bottom: 0.5rem;
+  color: var(--color-foreground, #ffffff);
+}
+
+.chatbot-markdown h3 {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  margin-top: 0.5rem;
+  margin-bottom: 0.5rem;
+  color: var(--color-foreground, #ffffff);
+}
+
+.chatbot-markdown strong {
+  font-weight: 600;
+  color: var(--color-foreground, #ffffff);
+}
+
+.chatbot-markdown blockquote {
+  border-left-width: 3px;
+  border-left-color: var(--color-primary, #00c7ff);
+  padding-left: 0.75rem;
+  font-style: italic;
+  color: var(--color-muted-foreground, #9aa8c4);
+  margin-top: 0.5rem;
+  margin-bottom: 0.5rem;
+  background-color: var(--color-surface, #000c24);
+  padding: 0.5rem 0.75rem;
+  border-radius: 0 0.5rem 0.5rem 0;
+}
+
+.chatbot-markdown p {
+  margin-top: 0.375rem;
+  margin-bottom: 0.375rem;
+  line-height: 1.6;
+}
+
+.chatbot-markdown hr {
+  border: none;
+  border-top: 1px solid var(--color-border, #192742);
+  margin: 1rem 0;
+}
+
+/* Code block language label */
+.chatbot-markdown pre::before {
+  content: attr(data-language);
+  display: block;
+  font-size: 0.625rem;
+  font-weight: 600;
+  color: var(--color-muted-foreground, #9aa8c4);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 0.5rem;
+  opacity: 0.7;
+}
+
+/* Table styles */
+.chatbot-markdown table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 0.5rem 0;
+  font-size: 0.8125rem;
+}
+
+.chatbot-markdown th,
+.chatbot-markdown td {
+  border: 1px solid var(--color-border, #192742);
+  padding: 0.375rem 0.5rem;
+  text-align: left;
+}
+
+.chatbot-markdown th {
+  background-color: var(--color-panel, #192742);
+  font-weight: 600;
+  color: var(--color-foreground, #ffffff);
+}
+
+.chatbot-markdown tr:nth-child(even) td {
+  background-color: var(--color-surface, #000c24);
+}
